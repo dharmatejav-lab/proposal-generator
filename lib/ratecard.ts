@@ -28,6 +28,7 @@ export const DEFAULT_CARD: RateCard = {
       name: "Website",
       includes: [
         "Home, about, services, contact",
+        "Enquiry and WhatsApp forms",
         "Mobile-first",
         "Brief → design → preview → launch, you approve each step",
       ],

@@ -45,8 +45,9 @@ export default function Setup() {
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
-      <Link href="/" className="underline">← Back</Link>
-      <h1 className="text-2xl font-bold">Your rate card</h1>
+      <Link href="/" className="link">← Back</Link>
+      <p className="label">Settings</p>
+      <h1 className="font-serif text-4xl">Your <em className="text-accent">rate card</em></h1>
       <p className="box box-amber text-sm">{RATE_CARD_LABEL}</p>
       {([["business", "Business name"], ["site", "Website"], ["calLink", "Booking link"]] as const).map(([key, label]) => (
         <label key={key} className="block text-sm font-medium">
@@ -55,7 +56,7 @@ export default function Setup() {
         </label>
       ))}
       {card.packages.map((p, i) => (
-        <fieldset key={p.id} className="box space-y-2">
+        <fieldset key={p.id} className="card">
           <legend className="px-1 font-semibold">{p.name}</legend>
           <label className="block text-sm font-medium">
             Name
@@ -84,7 +85,7 @@ export default function Setup() {
       ))}
       <div className="flex gap-3">
         <button onClick={save} className="btn">Save</button>
-        <button onClick={reset} className="underline">Reset to demo card</button>
+        <button onClick={reset} className="btn-quiet">Reset to demo card</button>
       </div>
       {message && <p role="status">{message}</p>}
     </main>

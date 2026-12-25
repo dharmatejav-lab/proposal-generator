@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ThemeToggle } from "@/app/components/ThemeToggle";
 import { checkClaims, checkDraft, type Flag } from "@/lib/guardrail";
 import { choosePackages, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
 import { MAX_CHARS, NEEDS, type Extracted } from "@/lib/schema";
@@ -40,7 +41,7 @@ function FlagBox({ flags, title }: { flags: Flag[]; title: string }) {
   return (
     <div role="status" className={`box ${red ? "box-red" : "box-amber"}`}>
       <p className="font-semibold">{title}</p>
-      <ul className="mt-1 space-y-1">
+      <ul className="mt-1 space-y-1 break-words">
         {flags.map((f, i) => (
           <li key={i}>
             {f.level === "red" ? "⛔" : "⚠️"} Line {f.line}: {f.message}: <strong>{f.match}</strong>
@@ -107,98 +108,139 @@ export default function Home() {
     URL.revokeObjectURL(url);
   }
 
+  const showFacts = facts && !facts.isSpam && !facts.tooVague;
+
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">Proposal Generator</h1>
-        <p>It quotes only from your own rate card, and flags anything it can&apos;t back up.</p>
-        <p className="box box-amber text-sm">Demo. Don&apos;t paste private client details.</p>
-        <p className="text-sm">
-          Quoting as <strong>{card.business}</strong>. <Link href="/setup" className="underline">Edit rate card</Link>
-        </p>
+    <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
+      <nav className="flex items-center justify-between gap-3 border-b border-line pb-4">
+        <div>
+          <p className="font-serif text-xl">{card.business}</p>
+          <p className="label">Proposal Generator</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/setup" className="btn-quiet flex items-center">Rate card</Link>
+          <ThemeToggle />
+        </div>
+      </nav>
+
+      <header className="space-y-3 py-6">
+        <h1 className="font-serif text-4xl leading-tight sm:text-5xl">
+          It quotes <em className="text-accent">only from your own</em> rate card.
+        </h1>
+        <p className="text-muted">Paste an enquiry, check the facts, export a draft. It flags anything it can&apos;t back up.</p>
+        <p className="box box-amber inline-block">Demo. Don&apos;t paste private client details.</p>
       </header>
 
-      <section className="space-y-2">
-        <label htmlFor="enquiry" className="font-semibold">1. Paste the enquiry</label>
-        <textarea id="enquiry" rows={6} maxLength={MAX_CHARS} value={enquiry} onChange={(e) => setEnquiry(e.target.value)} className="field" />
-        <p className="text-right text-sm opacity-70">{enquiry.length}/{MAX_CHARS}</p>
-        <button onClick={read} disabled={!enquiry.trim() || !!busy} className="btn">
-          {busy === "read" ? "Reading…" : "Read enquiry"}
-        </button>
-      </section>
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+        <div className="min-w-0 space-y-5">
+          <section className="card">
+            <p className="label">01 · Enquiry</p>
+            <label htmlFor="enquiry" className="title block">Paste the enquiry</label>
+            <textarea id="enquiry" rows={6} maxLength={MAX_CHARS} value={enquiry} onChange={(e) => setEnquiry(e.target.value)} className="field" />
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-xs text-muted">{enquiry.length}/{MAX_CHARS}</p>
+              <button onClick={read} disabled={!enquiry.trim() || !!busy} className="btn">
+                {busy === "read" ? "Reading…" : "Read enquiry →"}
+              </button>
+            </div>
+          </section>
 
-      {error && <p role="alert" className="box box-red">{error}</p>}
+          {error && <p role="alert" className="box box-red">{error}</p>}
 
-      {facts && <FlagBox flags={checkClaims(enquiry)} title="The enquiry asks for things to be careful about" />}
+          {facts && <FlagBox flags={checkClaims(enquiry)} title="The enquiry asks for things to be careful about" />}
 
-      {facts?.isSpam && <p className="box box-red">Looks like spam. No proposal written.</p>}
-
-      {facts && !facts.isSpam && facts.tooVague && (
-        <section className="space-y-2">
-          <h2 className="font-semibold">Not enough to quote yet. Send a holding reply:</h2>
-          <pre className="box box-amber whitespace-pre-wrap font-sans">{holding}</pre>
-          <button onClick={() => navigator.clipboard.writeText(holding)} className="btn">Copy reply</button>
-        </section>
-      )}
-
-      {facts && !facts.isSpam && !facts.tooVague && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">2. Check the facts</h2>
-          <fieldset>
-            <legend className="text-sm font-medium">What they need</legend>
-            <div className="flex flex-wrap gap-x-4">
-              {NEEDS.map((n) => (
-                <label key={n} className="flex min-h-11 items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={facts.need.includes(n)}
-                    onChange={(e) => update({ need: e.target.checked ? [...facts.need, n] : facts.need.filter((x) => x !== n) })}
-                  />
-                  {NEED_LABELS[n]}
+          {showFacts && (
+            <section className="card">
+              <p className="label">02 · Facts and rate card</p>
+              <h2 className="title">Check the facts</h2>
+              <fieldset>
+                <legend className="text-sm font-medium">What they need</legend>
+                <div className="flex flex-wrap gap-x-4">
+                  {NEEDS.map((n) => (
+                    <label key={n} className="flex min-h-11 items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-accent"
+                        checked={facts.need.includes(n)}
+                        onChange={(e) => update({ need: e.target.checked ? [...facts.need, n] : facts.need.filter((x) => x !== n) })}
+                      />
+                      {NEED_LABELS[n]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {TEXT_FIELDS.map(([key, label]) => (
+                  <label key={key} className="block text-sm font-medium">
+                    {label} {!facts[key] && <span className="tag">[CONFIRM]</span>}
+                    <input value={facts[key] ?? ""} onChange={(e) => update({ [key]: e.target.value || null })} className={`field ${facts[key] ? "" : "field-empty"}`} />
+                  </label>
+                ))}
+              </div>
+              {LIST_FIELDS.map(([key, label]) => (
+                <label key={key} className="block text-sm font-medium">
+                  {label} {!facts[key].length && <span className="tag">[CONFIRM]</span>}
+                  <textarea rows={4} value={facts[key].join("\n")} onChange={(e) => update({ [key]: e.target.value ? e.target.value.split("\n") : [] })} className={`field ${facts[key].length ? "" : "field-empty"}`} />
                 </label>
               ))}
-            </div>
-          </fieldset>
-          {TEXT_FIELDS.map(([key, label]) => (
-            <label key={key} className="block text-sm font-medium">
-              {label} {!facts[key] && <span className="tag">[CONFIRM]</span>}
-              <input value={facts[key] ?? ""} onChange={(e) => update({ [key]: e.target.value || null })} className={`field ${facts[key] ? "" : "field-empty"}`} />
-            </label>
-          ))}
-          {LIST_FIELDS.map(([key, label]) => (
-            <label key={key} className="block text-sm font-medium">
-              {label} {!facts[key].length && <span className="tag">[CONFIRM]</span>}
-              <textarea rows={4} value={facts[key].join("\n")} onChange={(e) => update({ [key]: e.target.value ? e.target.value.split("\n") : [] })} className={`field ${facts[key].length ? "" : "field-empty"}`} />
-            </label>
-          ))}
-          <div className="box text-sm">
-            <p className="font-semibold">From the rate card ({RATE_CARD_LABEL.toLowerCase()})</p>
-            {chosen.length ? (
-              chosen.map((p) => <p key={p.id}>{p.name}: {priceText(p)}, {timeText(p)}</p>)
-            ) : (
-              <p>No package matches. Price and timeline will show as [CONFIRM].</p>
-            )}
-          </div>
-          <button onClick={write} disabled={!!busy} className="btn">
-            {busy === "write" ? "Writing…" : "Write proposal"}
-          </button>
-        </section>
-      )}
+              <div className="box space-y-1">
+                <p className="label">Rate card summary</p>
+                {chosen.length ? (
+                  chosen.map((p) => (
+                    <p key={p.id} className="flex flex-wrap justify-between gap-x-3">
+                      <span className="font-medium">{p.name}</span>
+                      <span>{priceText(p)} · {timeText(p)}</span>
+                    </p>
+                  ))
+                ) : (
+                  <p>No package matches. Price and timeline will show as [CONFIRM].</p>
+                )}
+                <p className="text-muted">{RATE_CARD_LABEL}</p>
+              </div>
+              <button onClick={write} disabled={!!busy} className="btn w-full">
+                {busy === "write" ? "Writing…" : "Write proposal →"}
+              </button>
+            </section>
+          )}
+        </div>
 
-      {draft && (
-        <section className="space-y-3">
-          <label htmlFor="draft" className="font-semibold">3. Edit and export</label>
-          <textarea id="draft" rows={20} value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field font-mono text-sm" />
-          <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red lines first." : "Check before sending"} />
-          {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
-          <div className="flex gap-3">
-            <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(draft); setCopied(true); }} className="btn">
-              {copied ? "Copied" : "Copy text"}
-            </button>
-            <button disabled={blocked} onClick={download} className="btn">Download .md</button>
-          </div>
-        </section>
-      )}
+        <div className="min-w-0 space-y-5 lg:sticky lg:top-5">
+          {facts?.isSpam && <p className="box box-red">Looks like spam. No proposal written.</p>}
+
+          {facts && !facts.isSpam && facts.tooVague && (
+            <section className="card">
+              <p className="label">03 · Holding reply</p>
+              <h2 className="title">Not enough to quote yet</h2>
+              <pre className="box whitespace-pre-wrap font-sans">{holding}</pre>
+              <button onClick={() => navigator.clipboard.writeText(holding)} className="btn">Copy reply</button>
+            </section>
+          )}
+
+          {!facts?.isSpam && !facts?.tooVague && (
+            <section className="card">
+              <p className="label">03 · Proposal and guardrail</p>
+              <label htmlFor="draft" className="title block">{draft ? "Edit and export" : "Your proposal draft"}</label>
+              {draft ? (
+                <>
+                  <textarea id="draft" value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field h-[50vh] min-h-72 font-mono text-sm" />
+                  <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red lines first." : "Check before sending"} />
+                  {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
+                  <div className="flex justify-end gap-3">
+                    <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(draft); setCopied(true); }} className="btn-quiet disabled:cursor-not-allowed disabled:opacity-40">
+                      {copied ? "Copied" : "Copy text"}
+                    </button>
+                    <button disabled={blocked} onClick={download} className="btn">Download .md</button>
+                  </div>
+                </>
+              ) : (
+                <p className="box border-dashed py-10 text-center text-muted">
+                  {busy === "write" ? "Writing your draft…" : "Read an enquiry, check the facts, then write. The draft appears here."}
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

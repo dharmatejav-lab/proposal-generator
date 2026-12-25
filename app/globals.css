@@ -1,37 +1,86 @@
 @import "tailwindcss";
 
+/* Dharma Labs theme, matched to dharmalabs.in */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f3ece3;
+  --card: #f9f5ef;
+  --ink: #2a1a10;
+  --muted: #6f5f54;
+  --line: #ddd0c2;
+  --btn: #331c10;
+  --btn-ink: #f4e9e3;
+  --accent: #b9521c;
+  --red: #a81c1c;
+  --red-bg: #fbdcd8;
+  --amber: #8a5300;
+  --amber-bg: #fbefd0;
+  --green: #1d6b3a;
+  --green-bg: #dff3e4;
+  --grid: rgb(42 26 16 / 0.06);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #17110d;
+  --card: #201813;
+  --ink: #f1e7dc;
+  --muted: #b3a194;
+  --line: #3d3027;
+  --btn: #f0d9c8;
+  --btn-ink: #24140b;
+  --accent: #ee8a4c;
+  --red: #ff9d94;
+  --red-bg: #3d1513;
+  --amber: #f0b95a;
+  --amber-bg: #352508;
+  --green: #86d8a0;
+  --green-bg: #10301c;
+  --grid: rgb(241 231 220 / 0.05);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-accent: var(--accent);
+  --color-red: var(--red);
+  --color-red-bg: var(--red-bg);
+  --color-amber: var(--amber);
+  --color-amber-bg: var(--amber-bg);
+  --color-green: var(--green);
+  --color-green-bg: var(--green-bg);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px;
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 @layer components {
-  .field { @apply mt-1 w-full rounded-lg border border-gray-400 bg-transparent p-3 text-base; }
-  .field-empty { @apply border-amber-500; }
-  .tag { @apply font-semibold text-amber-600; }
-  .btn { @apply min-h-11 rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white disabled:opacity-40; }
-  .box { @apply rounded-lg border border-gray-400 p-3; }
-  .box-red { @apply border-red-600 bg-red-600/10; }
-  .box-amber { @apply border-amber-500 bg-amber-500/10; }
-  .box-green { @apply border-green-600 bg-green-600/10; }
+  .card { @apply space-y-3 rounded-2xl border border-line bg-card p-4 sm:p-5; }
+  .label { @apply font-mono text-xs uppercase tracking-[0.2em] text-muted; }
+  .title { @apply font-serif text-2xl leading-tight; }
+  .field { @apply mt-1 w-full rounded-xl border border-line bg-bg/60 p-3 text-base font-normal focus:outline-2 focus:outline-accent; }
+  .field-empty { @apply border-amber; }
+  .tag { @apply font-mono text-xs font-semibold tracking-wide text-amber; }
+  .btn { @apply min-h-11 rounded-full border border-btn bg-btn px-6 py-2 text-sm font-medium text-btn-ink disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-quiet { @apply min-h-11 whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-medium; }
+  .box { @apply rounded-xl border border-line p-3 text-sm; }
+  .box-red { @apply border-red bg-red-bg text-red; }
+  .box-amber { @apply border-amber bg-amber-bg text-amber; }
+  .box-green { @apply border-green bg-green-bg text-green; }
+  .link { @apply underline decoration-line underline-offset-4; }
 }
