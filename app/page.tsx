@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { Nav } from "@/app/components/Nav";
+import { PrintDoc } from "@/app/components/PrintDoc";
+import { QuestionsCard } from "@/app/components/QuestionsCard";
 import { checkClaims, checkDraft, type Flag } from "@/lib/guardrail";
+import { toPlainText } from "@/lib/markdown";
 import { choosePackages, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
 import { MAX_CHARS, NEEDS, type Extracted } from "@/lib/schema";
 import { useRateCard } from "@/lib/useRateCard";
@@ -59,11 +62,15 @@ export default function Home() {
   const [busy, setBusy] = useState<"" | "read" | "write">("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<"questions" | "proposal">("proposal");
+  const [readCount, setReadCount] = useState(0);
 
   const chosen = facts ? choosePackages(card, facts.need) : [];
   const flags = draft ? checkDraft(draft, chosen) : [];
   const blocked = flags.some((f) => f.level === "red");
-  const holding = `Thanks for getting in touch. To suggest the right thing, could you tell me:\n${(facts?.gaps ?? []).map((g) => `- ${g}`).join("\n")}`;
+  const gaps = lines(facts?.gaps ?? []);
+  const vague = !!facts?.tooVague;
+  const view = vague ? "questions" : tab;
 
   async function run(kind: "read" | "write", work: () => Promise<void>) {
     setBusy(kind);
@@ -77,12 +84,22 @@ export default function Home() {
     }
   }
 
-  const read = () =>
+  const read = (text = enquiry) =>
     run("read", async () => {
       setFacts(null);
       setDraft("");
-      setFacts(await post<Extracted>("/api/extract", { enquiry }));
+      setTab("proposal");
+      setFacts(await post<Extracted>("/api/extract", { enquiry: text }));
+      setReadCount((n) => n + 1);
     });
+
+  function addReply(reply: string) {
+    const combined = `${enquiry.trim()}\n\nTheir answer: ${reply}`;
+    if (combined.length > MAX_CHARS)
+      return setError(`The enquiry and answer together are over ${MAX_CHARS} characters. Shorten one of them.`);
+    setEnquiry(combined);
+    read(combined);
+  }
 
   const write = () =>
     run("write", async () => {
@@ -90,6 +107,7 @@ export default function Home() {
       const reviewed = { ...facts, mustHaves: lines(facts.mustHaves), gaps: lines(facts.gaps) };
       const res = await post<{ draft: string }>("/api/generate", { facts: reviewed, rateCard: card });
       setDraft(res.draft);
+      setTab("proposal");
       setCopied(false);
     });
 
@@ -97,19 +115,19 @@ export default function Home() {
     setFacts((f) => (f ? { ...f, ...patch } : f));
   };
 
-  function download() {
-    const slug = (facts?.businessType ?? "draft").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const url = URL.createObjectURL(new Blob([draft], { type: "text/markdown" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `proposal-${slug || "draft"}-${new Date().toLocaleDateString("en-CA")}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+  // The browser's print dialog saves the PDF; the title becomes the file name.
+  function downloadPdf() {
+    const slug = (facts?.businessName ?? facts?.businessType ?? "draft").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const title = document.title;
+    document.title = `proposal-${slug || "draft"}-${new Date().toLocaleDateString("en-CA")}`;
+    window.addEventListener("afterprint", () => { document.title = title; }, { once: true });
+    window.print();
   }
 
   const showFacts = facts && !facts.isSpam && !facts.tooVague;
 
   return (
+    <>
     <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
       <Nav href="/setup" label="Rate card" />
 
@@ -117,7 +135,7 @@ export default function Home() {
         <h1 className="font-serif text-4xl leading-tight sm:text-5xl">
           It quotes <em className="text-accent">only from your own</em> rate card.
         </h1>
-        <p className="text-muted">Paste an enquiry, check the facts, export a draft. It flags anything it can&apos;t back up.</p>
+        <p className="text-muted">Paste an enquiry, check the facts, send a proposal. It flags anything it can&apos;t back up.</p>
         <p className="box box-amber inline-block">Demo. Don&apos;t paste private client details.</p>
       </header>
 
@@ -129,7 +147,7 @@ export default function Home() {
             <textarea id="enquiry" rows={6} maxLength={MAX_CHARS} value={enquiry} onChange={(e) => setEnquiry(e.target.value)} className="field" />
             <div className="flex items-center justify-between gap-3">
               <p className="font-mono text-xs text-muted">{enquiry.length}/{MAX_CHARS}</p>
-              <button onClick={read} disabled={!enquiry.trim() || !!busy} className="btn">
+              <button onClick={() => read()} disabled={!enquiry.trim() || !!busy} className="btn">
                 {busy === "read" ? "Reading…" : "Read enquiry →"}
               </button>
             </div>
@@ -197,40 +215,56 @@ export default function Home() {
         <div className="min-w-0 space-y-5 lg:sticky lg:top-5">
           {facts?.isSpam && <p className="box box-red">Looks like spam. No proposal written.</p>}
 
-          {facts && !facts.isSpam && facts.tooVague && (
+          {!facts?.isSpam && (
             <section className="card">
-              <p className="label">03 · Holding reply</p>
-              <h2 className="title">Not enough to quote yet</h2>
-              <pre className="box whitespace-pre-wrap font-sans">{holding}</pre>
-              <button onClick={() => navigator.clipboard.writeText(holding)} className="btn">Copy reply</button>
-            </section>
-          )}
+              <p className="label">03 · {view === "questions" ? "Ask before quoting" : "Proposal and guardrail"}</p>
+              {facts && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="What to send">
+                  <button aria-pressed={view === "questions"} onClick={() => setTab("questions")} className={view === "questions" ? "btn" : "btn-quiet"}>
+                    Reply with questions
+                  </button>
+                  <button aria-pressed={view === "proposal"} disabled={vague} onClick={() => setTab("proposal")} className={view === "proposal" ? "btn" : "btn-quiet disabled:cursor-not-allowed disabled:opacity-40"}>
+                    Proposal
+                  </button>
+                </div>
+              )}
 
-          {!facts?.isSpam && !facts?.tooVague && (
-            <section className="card">
-              <p className="label">03 · Proposal and guardrail</p>
-              <label htmlFor="draft" className="title block">{draft ? "Edit and export" : "Your proposal draft"}</label>
-              {draft ? (
+              {facts && (
+                <div hidden={view !== "questions"} className="space-y-3">
+                  <h2 className="title">{vague ? "Not enough to quote yet" : "Ask what you still need"}</h2>
+                  <QuestionsCard key={readCount} gaps={gaps} businessName={facts.businessName} sender={card.business} onReply={addReply} busy={busy === "read"} />
+                </div>
+              )}
+
+              {view === "proposal" && (
                 <>
-                  <textarea id="draft" value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field h-[50vh] min-h-72 font-mono text-sm" />
-                  <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red lines first." : "Check before sending"} />
-                  {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
-                  <div className="flex justify-end gap-3">
-                    <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(draft); setCopied(true); }} className="btn-quiet disabled:cursor-not-allowed disabled:opacity-40">
-                      {copied ? "Copied" : "Copy text"}
-                    </button>
-                    <button disabled={blocked} onClick={download} className="btn">Download .md</button>
-                  </div>
+                  <label htmlFor="draft" className="title block">{draft ? "Edit and send" : "Your proposal draft"}</label>
+                  {draft ? (
+                    <>
+                      <textarea id="draft" value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field h-[50vh] min-h-72 font-mono text-sm" />
+                      <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red lines first." : "Check before sending"} />
+                      {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
+                      <div className="flex flex-wrap justify-end gap-3">
+                        <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(toPlainText(draft)); setCopied(true); }} className="btn-quiet disabled:cursor-not-allowed disabled:opacity-40">
+                          {copied ? "Copied" : "Copy text"}
+                        </button>
+                        <button disabled={blocked} onClick={downloadPdf} className="btn">Download PDF</button>
+                      </div>
+                      <p className="text-xs text-muted">Choose “Save as PDF” in the window that opens.</p>
+                    </>
+                  ) : (
+                    <p className="box border-dashed py-10 text-center text-muted">
+                      {busy === "write" ? "Writing your draft…" : "Read an enquiry, check the facts, then write. The draft appears here."}
+                    </p>
+                  )}
                 </>
-              ) : (
-                <p className="box border-dashed py-10 text-center text-muted">
-                  {busy === "write" ? "Writing your draft…" : "Read an enquiry, check the facts, then write. The draft appears here."}
-                </p>
               )}
             </section>
           )}
         </div>
       </div>
     </main>
+      {draft && !blocked && <PrintDoc draft={draft} business={card.business} site={card.site} />}
+    </>
   );
 }

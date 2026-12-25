@@ -88,3 +88,20 @@ body {
 .logo-dark { display: none; }
 :root[data-theme="dark"] .logo-dark { display: block; }
 :root[data-theme="dark"] .logo-light { display: none; }
+
+.print-doc { display: none; }
+
+@media print {
+  @page { margin: 18mm; }
+  body { background: #fff !important; color: #2a1a10 !important; }
+  main { display: none !important; }
+  .print-doc { display: block; font-size: 11pt; line-height: 1.55; }
+  .print-doc header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ddd0c2; padding-bottom: 10px; margin-bottom: 18px; }
+  .print-doc h1, .print-doc h2 { font-family: var(--font-cormorant), serif; font-weight: 500; break-after: avoid; }
+  .print-doc h1 { font-size: 22pt; margin: 0 0 8px; }
+  .print-doc h2 { font-size: 15pt; margin: 16px 0 4px; }
+  .print-doc p { margin: 0 0 6px; }
+  .print-doc ul { list-style: disc; padding-left: 18px; }
+  .print-doc ol { list-style: decimal; padding-left: 18px; }
+  .print-doc mark { background: #fbefd0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -1,6 +1,7 @@
 # Proposal Generator
 
-Paste a messy enquiry, check the extracted facts, and get a proposal draft priced only from your rate card.
+Paste a messy enquiry, check the extracted facts, ask the lead what is missing, and get a proposal priced only from your rate card.
+Send the questions by copy or WhatsApp; save the proposal as a PDF.
 For freelancers who quote small businesses. Nothing is sent to anyone.
 
 > It quotes only from your own rate card, and flags anything it can't back up.
@@ -32,7 +33,7 @@ For freelancers who quote small businesses. Nothing is sent to anyone.
 
 Next.js, TypeScript, Tailwind, zod and the Anthropic SDK (`claude-opus-5-6`, override with `ANTHROPIC_MODEL`).
 Packages are matched to the lead's needs in code. The guardrail (`lib/guardrail.ts`) is plain code that
-re-checks the draft on every edit and blocks copy and download while a price or timeline is off the card.
+re-checks the draft on every edit and blocks Copy and PDF export while a price or timeline is off the card.
 It reads amounts marked as money (₹, Rs, INR, k, lakh, rupees), so a bare number such as "18000" is not checked.
 
 Edit your rate card at `/setup` (saved in your browser) or in `lib/ratecard.ts`.
