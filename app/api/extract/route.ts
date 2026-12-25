@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { apiError, fail, limited, MODEL } from "@/lib/api";
+import { apiError, fail, FALLBACKS, limited, MODEL } from "@/lib/api";
 import { EXTRACT_PROMPT } from "@/lib/prompts";
 import { ExtractSchema, MAX_CHARS } from "@/lib/schema";
 
@@ -19,8 +19,7 @@ export async function POST(req: Request) {
       model: MODEL,
       // Thinking counts toward max_tokens on this model, so the cap leaves room for it.
       max_tokens: 3000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...FALLBACKS,
       system: EXTRACT_PROMPT,
       messages: [{ role: "user", content: `<enquiry>\n${enquiry}\n</enquiry>` }],
       output_config: { effort: "low", format: betaZodOutputFormat(ExtractSchema) },

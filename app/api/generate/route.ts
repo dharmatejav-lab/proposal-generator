@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { apiError, fail, limited, MODEL } from "@/lib/api";
+import { apiError, fail, FALLBACKS, limited, MODEL } from "@/lib/api";
 import { generatePrompt } from "@/lib/prompts";
 import { choosePackages, priceText, timeText } from "@/lib/ratecard";
 import { FactsSchema, RateCardSchema } from "@/lib/schema";
@@ -26,8 +26,7 @@ export async function POST(req: Request) {
     const res = await new Anthropic().beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...FALLBACKS,
       output_config: { effort: "low" },
       system: generatePrompt(business, site),
       messages: [

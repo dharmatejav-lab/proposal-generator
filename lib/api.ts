@@ -3,6 +3,11 @@ import { allow } from "./ratelimit";
 
 export const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6";
 
+// Haiku models have no server-side refusal fallback, so only ask for it elsewhere.
+export const FALLBACKS = MODEL.includes("haiku")
+  ? {}
+  : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
+
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 /** Returns a 429 response if this visitor is over the limit. */
