@@ -84,3 +84,7 @@ body {
   .box-green { @apply border-green bg-green-bg text-green; }
   .link { @apply underline decoration-line underline-offset-4; }
 }
+
+.logo-dark { display: none; }
+:root[data-theme="dark"] .logo-dark { display: block; }
+:root[data-theme="dark"] .logo-light { display: none; }

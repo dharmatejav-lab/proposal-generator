@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { ThemeToggle } from "@/app/components/ThemeToggle";
+import { Nav } from "@/app/components/Nav";
 import { checkClaims, checkDraft, type Flag } from "@/lib/guardrail";
 import { choosePackages, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
 import { MAX_CHARS, NEEDS, type Extracted } from "@/lib/schema";
@@ -112,16 +111,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
-      <nav className="flex items-center justify-between gap-3 border-b border-line pb-4">
-        <div>
-          <p className="font-serif text-xl">{card.business}</p>
-          <p className="label">Proposal Generator</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/setup" className="btn-quiet flex items-center">Rate card</Link>
-          <ThemeToggle />
-        </div>
-      </nav>
+      <Nav href="/setup" label="Rate card" />
 
       <header className="space-y-3 py-6">
         <h1 className="font-serif text-4xl leading-tight sm:text-5xl">

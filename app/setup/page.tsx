@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { Nav } from "@/app/components/Nav";
 import { DEFAULT_CARD, RATE_CARD_LABEL, type Pkg, type RateCard } from "@/lib/ratecard";
 import { RateCardSchema } from "@/lib/schema";
 import { STORAGE_KEY, useRateCard } from "@/lib/useRateCard";
@@ -44,50 +44,63 @@ export default function Setup() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
-      <Link href="/" className="link">← Back</Link>
-      <p className="label">Settings</p>
-      <h1 className="font-serif text-4xl">Your <em className="text-accent">rate card</em></h1>
-      <p className="box box-amber text-sm">{RATE_CARD_LABEL}</p>
-      {([["business", "Business name"], ["site", "Website"], ["calLink", "Booking link"]] as const).map(([key, label]) => (
-        <label key={key} className="block text-sm font-medium">
-          {label}
-          <input value={card[key]} onChange={(e) => change({ [key]: e.target.value })} className="field" />
-        </label>
-      ))}
-      {card.packages.map((p, i) => (
-        <fieldset key={p.id} className="card">
-          <legend className="px-1 font-semibold">{p.name}</legend>
-          <label className="block text-sm font-medium">
-            Name
-            <input value={p.name} onChange={(e) => changePkg(i, { name: e.target.value })} className="field" />
-          </label>
-          <label className="block text-sm font-medium">
-            Includes (one per line)
-            <textarea rows={3} value={p.includes.join("\n")} onChange={(e) => changePkg(i, { includes: e.target.value.split("\n") })} className="field" />
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {NUMBERS.map(([key, label]) => (
-              <label key={key} className="block text-sm font-medium">
-                {label}
-                <input type="number" inputMode="numeric" min={0} value={p[key]} onChange={(e) => changePkg(i, { [key]: Number(e.target.value) })} className="field" />
-              </label>
-            ))}
-          </div>
-          <label className="block text-sm font-medium">
-            Time unit
-            <select value={p.timeUnit} onChange={(e) => changePkg(i, { timeUnit: e.target.value as Pkg["timeUnit"] })} className="field">
-              <option value="days">days</option>
-              <option value="weeks">weeks</option>
-            </select>
-          </label>
-        </fieldset>
-      ))}
-      <div className="flex gap-3">
+    <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6">
+      <Nav href="/" label="← Back" />
+
+      <header className="space-y-2 pt-1">
+        <p className="label">Settings</p>
+        <h1 className="font-serif text-4xl">Your <em className="text-accent">rate card</em></h1>
+        <p className="box box-amber inline-block">{RATE_CARD_LABEL}</p>
+      </header>
+
+      <section className="card">
+        <h2 className="title">Your business</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {([["business", "Business name"], ["site", "Website"], ["calLink", "Booking link"]] as const).map(([key, label]) => (
+            <label key={key} className="block text-sm font-medium">
+              {label}
+              <input value={card[key]} onChange={(e) => change({ [key]: e.target.value })} className="field" />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        {card.packages.map((p, i) => (
+          <section key={p.id} className="card min-w-0">
+            <h2 className="title">{p.name}</h2>
+            <label className="block text-sm font-medium">
+              Name
+              <input value={p.name} onChange={(e) => changePkg(i, { name: e.target.value })} className="field" />
+            </label>
+            <label className="block text-sm font-medium">
+              Includes (one per line)
+              <textarea rows={7} value={p.includes.join("\n")} onChange={(e) => changePkg(i, { includes: e.target.value.split("\n") })} className="field resize-y" />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              {NUMBERS.map(([key, label]) => (
+                <label key={key} className="block text-sm font-medium">
+                  {label}
+                  <input type="number" inputMode="numeric" min={0} value={p[key]} onChange={(e) => changePkg(i, { [key]: Number(e.target.value) })} className="field" />
+                </label>
+              ))}
+            </div>
+            <label className="block text-sm font-medium">
+              Time unit
+              <select value={p.timeUnit} onChange={(e) => changePkg(i, { timeUnit: e.target.value as Pkg["timeUnit"] })} className="field">
+                <option value="days">days</option>
+                <option value="weeks">weeks</option>
+              </select>
+            </label>
+          </section>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
         <button onClick={save} className="btn">Save</button>
         <button onClick={reset} className="btn-quiet">Reset to demo card</button>
+        {message && <p role="status" className="text-sm">{message}</p>}
       </div>
-      {message && <p role="status">{message}</p>}
     </main>
   );
 }
