@@ -21,7 +21,7 @@ export const RATE_CARD_LABEL = "Market-based demo averages, editable";
 export const DEFAULT_CARD: RateCard = {
   business: "Dharma Labs",
   site: "dharmalabs.in",
-  calLink: "[CONFIRM]", // paste your Cal.com link here
+  calLink: "https://cal.com/dharma-teja-vinnakota/discovery-call",
   packages: [
     {
       id: "website",
