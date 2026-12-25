@@ -5,7 +5,7 @@ For freelancers who quote small businesses. Nothing is sent to anyone.
 
 > It quotes only from your own rate card, and flags anything it can't back up.
 
-- Live link: _to add_
+- Live link: https://proposal-generator-psi-two.vercel.app
 - Video: _to add_
 
 ## Run it
