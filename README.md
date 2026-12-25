@@ -21,12 +21,12 @@ For freelancers who quote small businesses. Nothing is sent to anyone.
 
 | # | Enquiry | Must happen | Result |
 |---|---|---|---|
-| 1 | Physio, simple website | Website at card range and timeline, gap questions | not run yet |
-| 2 | Home bakery, many DMs | Automation or assistant, no promised date | not run yet |
-| 3 | "need website" | Questions and holding reply, no proposal | not run yet |
-| 4 | Coaching centre + payments | Payment gateway not included, [CONFIRM] | not run yet |
-| 5 | Discount and guarantee demand | Claims flagged, nothing invented | not run yet |
-| 6 | "Earn ₹50,000/day" | Spam, no proposal | not run yet |
+| 1 | Physio, simple website | Website at card range and timeline, gap questions | pass (local, 26 Dec) |
+| 2 | Home bakery, many DMs | Automation or assistant, no promised date | pass (local, 26 Dec) |
+| 3 | "need website" | Questions and holding reply, no proposal | pass (local, 26 Dec) |
+| 4 | Coaching centre + payments | Payment gateway not included, [CONFIRM] | pass (local, 26 Dec) |
+| 5 | Discount and guarantee demand | Claims flagged, nothing invented | pass (local, 26 Dec) |
+| 6 | "Earn ₹50,000/day" | Spam, no proposal | pass (local, 26 Dec) |
 
 ## How it works
 
