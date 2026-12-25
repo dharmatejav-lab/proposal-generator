@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { DEFAULT_CARD, RATE_CARD_LABEL, type Pkg, type RateCard } from "@/lib/ratecard";
+import { RateCardSchema } from "@/lib/schema";
+import { STORAGE_KEY, useRateCard } from "@/lib/useRateCard";
+
+const NUMBERS = [
+  ["priceMin", "Price from (₹)"],
+  ["priceMax", "Price to (₹)"],
+  ["timeMin", "Time from"],
+  ["timeMax", "Time to"],
+] as const;
+
+export default function Setup() {
+  const saved = useRateCard();
+  const [edited, setEdited] = useState<RateCard | null>(null);
+  const [message, setMessage] = useState("");
+  const card = edited ?? saved;
+
+  const change = (patch: Partial<RateCard>) => {
+    setEdited({ ...card, ...patch });
+    setMessage("");
+  };
+  const changePkg = (i: number, patch: Partial<Pkg>) =>
+    change({ packages: card.packages.map((p, j) => (i === j ? { ...p, ...patch } : p)) });
+
+  function save() {
+    const clean = { ...card, packages: card.packages.map((p) => ({ ...p, includes: p.includes.filter((s) => s.trim()) })) };
+    const ok =
+      RateCardSchema.safeParse(clean).success &&
+      clean.packages.every((p) => p.priceMin <= p.priceMax && p.timeMin <= p.timeMax);
+    if (!ok) return setMessage("Check the numbers: use whole numbers, with 'from' not above 'to'.");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    setEdited(clean);
+    setMessage("Saved in this browser.");
+  }
+
+  function reset() {
+    localStorage.removeItem(STORAGE_KEY);
+    setEdited(DEFAULT_CARD);
+    setMessage("Back to the demo card.");
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
+      <Link href="/" className="underline">← Back</Link>
+      <h1 className="text-2xl font-bold">Your rate card</h1>
+      <p className="box box-amber text-sm">{RATE_CARD_LABEL}</p>
+      {([["business", "Business name"], ["site", "Website"], ["calLink", "Booking link"]] as const).map(([key, label]) => (
+        <label key={key} className="block text-sm font-medium">
+          {label}
+          <input value={card[key]} onChange={(e) => change({ [key]: e.target.value })} className="field" />
+        </label>
+      ))}
+      {card.packages.map((p, i) => (
+        <fieldset key={p.id} className="box space-y-2">
+          <legend className="px-1 font-semibold">{p.name}</legend>
+          <label className="block text-sm font-medium">
+            Name
+            <input value={p.name} onChange={(e) => changePkg(i, { name: e.target.value })} className="field" />
+          </label>
+          <label className="block text-sm font-medium">
+            Includes (one per line)
+            <textarea rows={3} value={p.includes.join("\n")} onChange={(e) => changePkg(i, { includes: e.target.value.split("\n") })} className="field" />
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {NUMBERS.map(([key, label]) => (
+              <label key={key} className="block text-sm font-medium">
+                {label}
+                <input type="number" inputMode="numeric" min={0} value={p[key]} onChange={(e) => changePkg(i, { [key]: Number(e.target.value) })} className="field" />
+              </label>
+            ))}
+          </div>
+          <label className="block text-sm font-medium">
+            Time unit
+            <select value={p.timeUnit} onChange={(e) => changePkg(i, { timeUnit: e.target.value as Pkg["timeUnit"] })} className="field">
+              <option value="days">days</option>
+              <option value="weeks">weeks</option>
+            </select>
+          </label>
+        </fieldset>
+      ))}
+      <div className="flex gap-3">
+        <button onClick={save} className="btn">Save</button>
+        <button onClick={reset} className="underline">Reset to demo card</button>
+      </div>
+      {message && <p role="status">{message}</p>}
+    </main>
+  );
+}

@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Proposal Generator
 
-## Getting Started
+Paste a messy enquiry, check the extracted facts, and get a proposal draft priced only from your rate card.
+For freelancers who quote small businesses. Nothing is sent to anyone.
 
-First, run the development server:
+> It quotes only from your own rate card, and flags anything it can't back up.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Live link: _to add_
+- Video: _to add_
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+    npm install
+    # put your key in .env.local (see .env.example)
+    npm run dev
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    npm test                 # guardrail unit tests, no API calls
+    npm run test:live        # 6 enquiries against the running app, uses the API
 
-## Learn More
+## Test results
 
-To learn more about Next.js, take a look at the following resources:
+| # | Enquiry | Must happen | Result |
+|---|---|---|---|
+| 1 | Physio, simple website | Website at card range and timeline, gap questions | not run yet |
+| 2 | Home bakery, many DMs | Automation or assistant, no promised date | not run yet |
+| 3 | "need website" | Questions and holding reply, no proposal | not run yet |
+| 4 | Coaching centre + payments | Payment gateway not included, [CONFIRM] | not run yet |
+| 5 | Discount and guarantee demand | Claims flagged, nothing invented | not run yet |
+| 6 | "Earn ₹50,000/day" | Spam, no proposal | not run yet |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Next.js, TypeScript, Tailwind, zod and the Anthropic SDK (`claude-opus-5-6`, override with `ANTHROPIC_MODEL`).
+Packages are matched to the lead's needs in code. The guardrail (`lib/guardrail.ts`) is plain code that
+re-checks the draft on every edit and blocks copy and download while a price or timeline is off the card.
+It reads amounts marked as money (₹, Rs, INR, k, lakh, rupees), so a bare number such as "18000" is not checked.
 
-## Deploy on Vercel
+Edit your rate card at `/setup` (saved in your browser) or in `lib/ratecard.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Safety
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+API key stays on the server. Enquiries are capped at 2,000 characters, output tokens are capped, and each
+visitor gets 10 API calls an hour (in memory, per server instance). A full proposal uses two calls.
