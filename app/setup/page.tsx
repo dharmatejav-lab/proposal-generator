@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { IncludesPicker } from "@/app/components/IncludesPicker";
 import { Nav } from "@/app/components/Nav";
-import { DEFAULT_CARD, RATE_CARD_LABEL, type Pkg, type RateCard } from "@/lib/ratecard";
+import { DEFAULT_CARD, RATE_CARD_LABEL, SUGGESTED_EXTRAS, type Pkg, type RateCard } from "@/lib/ratecard";
 import { RateCardSchema } from "@/lib/schema";
 import { STORAGE_KEY, useRateCard } from "@/lib/useRateCard";
 
@@ -17,6 +18,7 @@ export default function Setup() {
   const saved = useRateCard();
   const [edited, setEdited] = useState<RateCard | null>(null);
   const [message, setMessage] = useState("");
+  const [resets, setResets] = useState(0);
   const card = edited ?? saved;
 
   const change = (patch: Partial<RateCard>) => {
@@ -40,6 +42,7 @@ export default function Setup() {
   function reset() {
     localStorage.removeItem(STORAGE_KEY);
     setEdited(DEFAULT_CARD);
+    setResets((n) => n + 1);
     setMessage("Back to the demo card.");
   }
 
@@ -73,10 +76,12 @@ export default function Setup() {
               Name
               <input value={p.name} onChange={(e) => changePkg(i, { name: e.target.value })} className="field" />
             </label>
-            <label className="block text-sm font-medium">
-              Includes (one per line)
-              <textarea rows={7} value={p.includes.join("\n")} onChange={(e) => changePkg(i, { includes: e.target.value.split("\n") })} className="field resize-y" />
-            </label>
+            <IncludesPicker
+              key={resets}
+              selected={p.includes}
+              suggestions={[...(DEFAULT_CARD.packages.find((d) => d.id === p.id)?.includes ?? []), ...(SUGGESTED_EXTRAS[p.id] ?? [])]}
+              onChange={(includes) => changePkg(i, { includes })}
+            />
             <div className="grid grid-cols-2 gap-3">
               {NUMBERS.map(([key, label]) => (
                 <label key={key} className="block text-sm font-medium">

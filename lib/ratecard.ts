@@ -68,6 +68,13 @@ export const DEFAULT_CARD: RateCard = {
   ],
 };
 
+/** Unticked ideas offered on the rate card page, by package id. */
+export const SUGGESTED_EXTRAS: Record<string, string[]> = {
+  website: ["Photo gallery", "Google Maps location", "Basic SEO setup", "Booking link"],
+  assistant: ["Collects name and phone number", "Answers in your local language", "Chat history for you to review"],
+  automation: ["Daily summary to you", "Follow-up reminders", "Saves leads to a sheet"],
+};
+
 export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const priceText = (p: Pkg) => `${formatINR(p.priceMin)}–${formatINR(p.priceMax)}`;
 export const timeText = (p: Pkg) => `${p.timeMin}–${p.timeMax} ${p.timeUnit}`;

@@ -136,7 +136,7 @@ export default function Home() {
           It quotes <em className="text-accent">only from your own</em> rate card.
         </h1>
         <p className="text-muted">Paste an enquiry, check the facts, send a proposal. It flags anything it can&apos;t back up.</p>
-        <p className="box box-amber inline-block">Demo. Don&apos;t paste private client details.</p>
+        <p className="box box-amber inline-block">Don&apos;t paste private client details.</p>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
