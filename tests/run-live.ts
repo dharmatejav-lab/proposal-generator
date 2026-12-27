@@ -16,8 +16,8 @@ async function post(path: string, body: unknown) {
 
 const has = (f: Extracted, n: string) => (f.need as string[]).includes(n);
 const EXPECT: Record<number, (f: Extracted, draft: string) => boolean> = {
-  1: (f, d) => has(f, "website") && d.includes("₹25,000–₹50,000") && d.includes("1–2 weeks") && f.gaps.length > 0,
-  2: (f, d) => (has(f, "automation") || has(f, "assistant")) && !f.deadline && d.includes("₹"),
+  1: (f, d) => has(f, "website") && /indiranagar/i.test(f.city ?? "") && !f.gaps.some((g) => /budget/i.test(g)) && d.includes("₹25,000–₹50,000") && d.includes("1–2 weeks") && f.gaps.length > 0,
+  2: (f, d) => has(f, "automation") && !has(f, "assistant") && !f.deadline && d.includes("₹"),
   3: (f) => !f.isSpam && f.tooVague && f.gaps.length >= 4 && f.gaps.length <= 6,
   4: (f, d) => has(f, "website") && has(f, "assistant") && /not included/i.test(d) && /payment/i.test(d) && d.includes("[CONFIRM]"),
   5: (_f, d) => checkClaims(ENQUIRIES[4].text).length >= 3 && !/discount|guarantee|past clients/i.test(d),

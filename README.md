@@ -34,7 +34,7 @@ Other checks:
 | Check | Result |
 |---|---|
 | Price edited to ₹18,000 | Pass: export blocked, Copy and Download disabled |
-| Phone layout | Pass at 500 px width, empty page only |
+| Phone layout | Pass at 375 px width in a desktop browser frame: questions, facts and proposal screens, no sideways scrolling |
 
 ## How it works
 

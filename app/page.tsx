@@ -157,6 +157,15 @@ export default function Home() {
 
           {facts && <FlagBox flags={checkClaims(enquiry)} title="The enquiry asks for things to be careful about" />}
 
+          {!showFacts && !facts?.isSpam && (
+            <section className="card">
+              <p className="label">02 · Facts and rate card</p>
+              <p className="box border-dashed text-center text-muted">
+                {vague ? "Add their answer first. The facts to check appear here." : "Read an enquiry. The facts to check appear here."}
+              </p>
+            </section>
+          )}
+
           {showFacts && (
             <section className="card">
               <p className="label">02 · Facts and rate card</p>

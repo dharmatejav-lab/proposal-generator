@@ -2,7 +2,13 @@ export const EXTRACT_PROMPT = `You read one enquiry sent to a freelancer who bui
 for small businesses. Return JSON only, in the given shape.
 - Use only what the enquiry says. Anything not stated is null.
 - Never guess a business name, city, budget or deadline.
+- city: the city, town or neighbourhood they name, e.g. "Indiranagar".
 - "need" lists what they ask for; use "other" for anything outside the three.
+  "automation" is for repetitive work they can't keep up with, such as many DMs or messages
+  asking about prices or delivery, even if they don't say "automation". "assistant" is for when
+  they ask for a chatbot or AI assistant. Pick one of the two for one problem, not both.
+- If they leave the budget to you ("what you suggest"), put their words in budgetHint and do not
+  ask about budget in gaps.
 - mustHaves: specific things they ask for, in their words, including anything outside the three.
 - deadline: only a real date or period they state. Words like "fast" or "urgent" are not a
   deadline; leave it null and add a question about the date to gaps.
