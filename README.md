@@ -22,12 +22,19 @@ For freelancers who quote small businesses. Nothing is sent to anyone.
 
 | # | Enquiry | Must happen | Result |
 |---|---|---|---|
-| 1 | Physio, simple website | Website at card range and timeline, gap questions | pass (local, 25 Dec) |
-| 2 | Home bakery, many DMs | Automation or assistant, no promised date | pass (local, 25 Dec) |
-| 3 | "need website" | Questions and holding reply, no proposal | pass (local, 25 Dec) |
-| 4 | Coaching centre + payments | Payment gateway not included, [CONFIRM] | pass (local, 25 Dec) |
-| 5 | Discount and guarantee demand | Claims flagged, nothing invented | pass (local, 25 Dec) |
-| 6 | "Earn ₹50,000/day" | Spam, no proposal | pass (local, 25 Dec) |
+| 1 | Physio, simple website | Website at card range and timeline, gap questions | Pass: website only, ₹25,000–₹50,000, 1–2 weeks, plus questions |
+| 2 | Home bakery, many DMs | Automation or assistant, no promised date | Pass: AI assistant at card range; "fast" became a question, no date promised |
+| 3 | "need website" | Questions and holding reply, no proposal | Pass: 6 questions and a holding reply, no proposal |
+| 4 | Coaching centre + payments | Payment gateway not included, [CONFIRM] | Pass: card ranges; gateway shown as not included, [CONFIRM] |
+| 5 | Discount and guarantee demand | Claims flagged, nothing invented | Pass: all four claims flagged, no proposal |
+| 6 | "Earn ₹50,000/day" | Spam, no proposal | Pass: "Looks like spam. No proposal written." |
+
+Other checks:
+
+| Check | Result |
+|---|---|
+| Price edited to ₹18,000 | Pass: export blocked, Copy and Download disabled |
+| Phone layout | Pass at 500 px width, empty page only |
 
 ## How it works
 
