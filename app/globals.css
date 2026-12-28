@@ -77,7 +77,7 @@ body {
   .field-empty { @apply border-amber; }
   .tag { @apply font-mono text-xs font-semibold tracking-wide text-amber; }
   .btn { @apply min-h-11 rounded-full border border-btn bg-btn px-6 py-2 text-sm font-medium text-btn-ink disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-quiet { @apply min-h-11 whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-medium; }
+  .btn-quiet { @apply min-h-11 whitespace-nowrap rounded-full border border-line px-3 sm:px-4 py-2 text-sm font-medium; }
   .box { @apply rounded-xl border border-line p-3 text-sm; }
   .box-red { @apply border-red bg-red-bg text-red; }
   .box-amber { @apply border-amber bg-amber-bg text-amber; }

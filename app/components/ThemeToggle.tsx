@@ -9,7 +9,7 @@ export function ThemeToggle() {
   }
   return (
     <button onClick={toggle} className="btn-quiet" aria-label="Switch between light and dark theme">
-      ◐ Theme
+      ◐<span className="hidden sm:inline"> Theme</span>
     </button>
   );
 }

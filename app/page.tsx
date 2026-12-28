@@ -173,7 +173,7 @@ export default function Home() {
   return (
     <>
     <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
-      <Nav href="/setup" label="Rate card" />
+      <Nav href="/setup" label="Rate card" help />
 
       <header className="space-y-3 py-6">
         <h1 className="font-serif text-4xl leading-tight sm:text-5xl">
