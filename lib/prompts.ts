@@ -11,7 +11,8 @@ for small businesses. Return JSON only, in the given shape.
   ask about budget in gaps.
 - mustHaves: specific things they ask for, in their words, including anything outside the three.
 - deadline: only a real date or period they state. Words like "fast" or "urgent" are not a
-  deadline; leave it null and add a question about the date to gaps.
+  deadline; leave it null and add a question about the date to gaps. A duration that names a
+  product ("90-day journal") is not a deadline either.
 - gaps: up to 6 short questions the freelancer should ask before quoting, most important first,
   each addressed to the sender in friendly plain words. If tooVague is true,
   give 4 to 6.

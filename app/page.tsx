@@ -109,7 +109,7 @@ export default function Home() {
   const [readCount, setReadCount] = useState(0);
 
   const chosen = facts ? choosePackages(card, facts.need) : [];
-  const flags = draft ? checkDraft(draft, chosen) : [];
+  const flags = draft ? checkDraft(draft, chosen, enquiry) : [];
   const blocked = flags.some((f) => f.level === "red");
   const gaps = lines(facts?.gaps ?? []);
   const vague = !!facts?.tooVague;
@@ -286,7 +286,7 @@ export default function Home() {
               {facts && (
                 <div hidden={view !== "questions"} className="space-y-3">
                   <h2 className="title">{vague ? "Not enough to quote yet" : "Ask what you still need"}</h2>
-                  <QuestionsCard key={readCount} gaps={gaps} businessName={facts.businessName} sender={card.business} onReply={addReply} busy={busy === "read"} />
+                  <QuestionsCard key={readCount} gaps={gaps} businessName={facts.businessName} sender={card.business} enquiry={enquiry} onReply={addReply} busy={busy === "read"} />
                 </div>
               )}
 

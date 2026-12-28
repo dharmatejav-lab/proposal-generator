@@ -8,12 +8,14 @@ export function QuestionsCard({
   gaps,
   businessName,
   sender,
+  enquiry,
   onReply,
   busy,
 }: {
   gaps: string[];
   businessName: string | null;
   sender: string;
+  enquiry: string;
   onReply: (reply: string) => void;
   busy: boolean;
 }) {
@@ -31,7 +33,7 @@ export function QuestionsCard({
   const message = edited ?? built;
   // No prices or timelines belong in a questions message.
   // Quoting a past date back is fine here: that is how you ask them to correct it.
-  const problems = checkDraft(message, []).filter((f) => f.level === "red" && f.message !== "Date is in the past");
+  const problems = checkDraft(message, [], enquiry).filter((f) => f.level === "red" && f.message !== "Date is in the past");
   const blocked = problems.length > 0 || (edited === null && !questions.length);
 
   return (

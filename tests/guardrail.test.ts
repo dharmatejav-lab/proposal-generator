@@ -46,3 +46,12 @@ test("durations written in your own rate card do not block export", () => {
 test("a past date in the draft blocks export", () => {
   assert.equal(red("Go live on 15 March 2010.").length, 1);
 });
+
+test("a product name with a duration is not a timeline", () => {
+  const enquiry = "We sell guided 90-day journals. We want a website.";
+  const flags = (s: string) => checkDraft(s, website, enquiry).filter((f) => f.level === "red");
+  assert.deepEqual(flags("You sell guided 90-day journals and a 90-day journal."), []);
+  assert.equal(flags("Ready in 90 days").length, 1);
+  assert.equal(flags("A 90-day build").length, 1);
+  assert.equal(checkDraft("A 90-day delivery", website, "We need 90-day delivery").filter((f) => f.level === "red").length, 1);
+});

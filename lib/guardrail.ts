@@ -27,6 +27,16 @@ const RISKY: [RegExp, string][] = [
   [/\bby (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|\d)/gi, "promised date"],
 ];
 
+// "90-day journals" names something the lead sells. It is not a delivery time.
+const DESCRIBED = /\b(\d+)-(day|week|month)\s+([a-z]+)/gi;
+const SCHEDULE_WORDS = /^(timeline|deadline|delivery|turnaround|launch|build|project|schedule|window|sprint|period|rollout)s?$/i;
+
+function namedThings(enquiry: string): RegExp[] {
+  return [...enquiry.matchAll(DESCRIBED)]
+    .filter(([, , , noun]) => !SCHEDULE_WORDS.test(noun))
+    .map(([, n, unit, noun]) => new RegExp(`\\b${n}-${unit}\\s+${noun.replace(/s$/i, "")}s?\\b`, "gi"));
+}
+
 const amounts = (s: string) =>
   [...s.matchAll(/(\d[\d,]*(?:\.\d+)?)\s?(k|lakh|crore)?/gi)].map(([, n, unit]) => {
     const scale = { k: 1e3, lakh: 1e5, crore: 1e7 }[unit?.toLowerCase() ?? ""] ?? 1;
@@ -48,14 +58,15 @@ export function checkClaims(text: string): Flag[] {
 }
 
 /** Checks a draft against the chosen packages. Red flags block export. */
-export function checkDraft(draft: string, chosen: Pkg[]): Flag[] {
+export function checkDraft(draft: string, chosen: Pkg[], enquiry = ""): Flag[] {
   const prices = new Set(chosen.flatMap((p) => [p.priceMin, p.priceMax]));
   const flags: Flag[] = [];
   // Your own rate card wording ("90 days of support") is backed up by definition.
   const ownWords = chosen
     .flatMap((p) => p.includes)
     .filter((s) => s.trim())
-    .map((s) => new RegExp(s.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"));
+    .map((s) => new RegExp(s.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"))
+    .concat(namedThings(enquiry));
   const allowed = chosen.map((p) => `${timeText(p)}`).join(" or ");
 
   draft.split("\n").forEach((full, i) => {

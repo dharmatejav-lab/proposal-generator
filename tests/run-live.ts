@@ -30,7 +30,7 @@ for (const { id, text } of ENQUIRIES) {
     const facts: Extracted = await post("/api/extract", { enquiry: text });
     let draft = "";
     if (!facts.isSpam && !facts.tooVague) draft = (await post("/api/generate", { facts, rateCard: DEFAULT_CARD })).draft;
-    const red = draft ? checkDraft(draft, choosePackages(DEFAULT_CARD, facts.need)).filter((f) => f.level === "red") : [];
+    const red = draft ? checkDraft(draft, choosePackages(DEFAULT_CARD, facts.need), text).filter((f) => f.level === "red") : [];
     const ok = EXPECT[id](facts, draft) && red.length === 0;
     if (!ok) failed++;
     console.log(`Test ${id}: ${ok ? "PASS" : "FAIL"}`);
