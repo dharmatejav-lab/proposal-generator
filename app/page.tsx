@@ -179,7 +179,7 @@ export default function Home() {
         <h1 className="font-serif text-4xl leading-tight sm:text-5xl">
           It quotes <em className="text-accent">only from your own</em> rate card.
         </h1>
-        <p className="text-muted">Paste an enquiry, check the facts, send a proposal. It flags anything it can&apos;t back up.</p>
+        <p className="text-muted">Type or paste an enquiry, check the facts, send a proposal. It flags anything it can&apos;t back up.</p>
         <p className="box box-amber inline-block">Don&apos;t paste private client details.</p>
       </header>
 
@@ -187,7 +187,7 @@ export default function Home() {
         <div className="min-w-0 space-y-5">
           <section className="card">
             <p className="label">01 · Enquiry</p>
-            <label htmlFor="enquiry" className="title block">Paste the enquiry</label>
+            <label htmlFor="enquiry" className="title block">Type or paste the enquiry</label>
             <textarea id="enquiry" rows={6} maxLength={MAX_CHARS} value={enquiry} onChange={(e) => setEnquiry(e.target.value)} className="field" />
             <div className="flex items-center justify-between gap-3">
               <p className="font-mono text-xs text-muted">{enquiry.length}/{MAX_CHARS}</p>

@@ -9,7 +9,7 @@ const SAMPLE =
   "Hi, I run Green Leaf Physio in Indiranagar. We only have an Instagram page. I want a simple website where people can see our services and WhatsApp us.";
 
 const STEPS = [
-  ["Paste the message", "Copy what your customer sent you on WhatsApp or email. Paste it in the first box and press Read enquiry."],
+  ["Type or paste the message", "Copy what your customer sent you on WhatsApp or email and paste it in the first box, or type it yourself. Then press Read enquiry."],
   ["Check the details", "See what was picked up and correct anything wrong. An empty box marked [CONFIRM] means the message did not say."],
   ["Ask or write", "Not enough to go on? Use Reply with questions. Ready? Press Write proposal."],
   ["Send it yourself", "Read the draft and change what you like. Then press Copy text or Download PDF, and send it to your customer."],
