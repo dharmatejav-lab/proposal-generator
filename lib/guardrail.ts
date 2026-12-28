@@ -1,4 +1,5 @@
-import type { Pkg } from "./ratecard.ts";
+import { pastDates } from "./dates.ts";
+import { timeText, type Pkg } from "./ratecard.ts";
 
 export type Flag = {
   level: "red" | "amber";
@@ -50,9 +51,16 @@ export function checkClaims(text: string): Flag[] {
 export function checkDraft(draft: string, chosen: Pkg[]): Flag[] {
   const prices = new Set(chosen.flatMap((p) => [p.priceMin, p.priceMax]));
   const flags: Flag[] = [];
+  // Your own rate card wording ("90 days of support") is backed up by definition.
+  const ownWords = chosen
+    .flatMap((p) => p.includes)
+    .filter((s) => s.trim())
+    .map((s) => new RegExp(s.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"));
+  const allowed = chosen.map((p) => `${timeText(p)}`).join(" or ");
 
-  draft.split("\n").forEach((line, i) => {
+  draft.split("\n").forEach((full, i) => {
     const at = { line: i + 1 };
+    const line = ownWords.reduce((s, re) => s.replace(re, " "), full);
 
     for (const [match] of line.matchAll(PRICE)) {
       if (amounts(match).some((n) => !prices.has(n)))
@@ -69,8 +77,11 @@ export function checkDraft(draft: string, chosen: Pkg[]): Flag[] {
             : Number(from) === p.timeMin || Number(from) === p.timeMax),
       );
       if (!ok)
-        flags.push({ level: "red", message: "Timeline not on your rate card", match, ...at });
+        flags.push({ level: "red", message: `Timeline not on your rate card${allowed ? ` (card says ${allowed})` : ""}`, match, ...at });
     }
+
+    for (const match of pastDates(line))
+      flags.push({ level: "red", message: "Date is in the past", match, ...at });
 
     for (const [match] of line.matchAll(/\[CONFIRM\]/g))
       flags.push({ level: "amber", message: "Still to confirm", match, ...at });

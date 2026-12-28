@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Nav } from "@/app/components/Nav";
 import { PrintDoc } from "@/app/components/PrintDoc";
 import { QuestionsCard } from "@/app/components/QuestionsCard";
+import { isPastDeadline } from "@/lib/dates";
 import { checkClaims, checkDraft, type Flag } from "@/lib/guardrail";
 import { toPlainText } from "@/lib/markdown";
 import { choosePackages, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
@@ -37,21 +38,63 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 
 const lines = (list: string[]) => list.map((s) => s.trim()).filter(Boolean);
 
-function FlagBox({ flags, title }: { flags: Flag[]; title: string }) {
+/** The flagged line, with the problem marked. */
+function Excerpt({ line, match }: { line: string; match: string }) {
+  const i = line.indexOf(match);
+  if (i < 0) return <strong>{match}</strong>;
+  const from = Math.max(0, i - 40);
+  const to = Math.min(line.length, i + match.length + 40);
+  return (
+    <span className="mt-1 block rounded-lg bg-card p-2 text-ink">
+      {from > 0 && "…"}
+      {line.slice(from, i)}
+      <mark className="rounded bg-red-bg px-1 font-semibold text-red underline">{match}</mark>
+      {line.slice(i + match.length, to)}
+      {to < line.length && "…"}
+    </span>
+  );
+}
+
+function FlagBox({ flags, title, text, onShow }: { flags: Flag[]; title: string; text: string; onShow?: (f: Flag) => void }) {
   if (!flags.length) return null;
   const red = flags.some((f) => f.level === "red");
+  const lineList = text.split("\n");
   return (
     <div role="status" className={`box ${red ? "box-red" : "box-amber"}`}>
       <p className="font-semibold">{title}</p>
-      <ul className="mt-1 space-y-1 break-words">
+      <ul className="mt-2 space-y-3 break-words">
         {flags.map((f, i) => (
           <li key={i}>
-            {f.level === "red" ? "⛔" : "⚠️"} Line {f.line}: {f.message}: <strong>{f.match}</strong>
+            {f.level === "red" ? "⛔" : "⚠️"} {f.message}
+            <Excerpt line={lineList[f.line - 1] ?? ""} match={f.match} />
+            {onShow && (
+              <button onClick={() => onShow(f)} className="mt-1 min-h-9 font-medium underline underline-offset-4">
+                Show in draft (line {f.line})
+              </button>
+            )}
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+// Selects the flagged words in the editor and scrolls them into view.
+function showInDraft(flag: Flag) {
+  const el = document.getElementById("draft") as HTMLTextAreaElement | null;
+  if (!el) return;
+  const full = el.value;
+  const all = full.split("\n");
+  const lineStart = all.slice(0, flag.line - 1).reduce((n, l) => n + l.length + 1, 0);
+  const start = lineStart + Math.max(0, all[flag.line - 1]?.indexOf(flag.match) ?? 0);
+  // Measure how far down the match is, counting wrapped lines.
+  el.value = full.slice(0, start);
+  const top = el.scrollHeight;
+  el.value = full;
+  el.focus({ preventScroll: true });
+  el.setSelectionRange(start, start + flag.match.length);
+  el.scrollTop = top > el.clientHeight ? top - el.clientHeight / 2 : 0;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 export default function Home() {
@@ -71,6 +114,7 @@ export default function Home() {
   const gaps = lines(facts?.gaps ?? []);
   const vague = !!facts?.tooVague;
   const view = vague ? "questions" : tab;
+  const pastDeadline = !!facts?.deadline && isPastDeadline(facts.deadline);
 
   async function run(kind: "read" | "write", work: () => Promise<void>) {
     setBusy(kind);
@@ -155,7 +199,7 @@ export default function Home() {
 
           {error && <p role="alert" className="box box-red">{error}</p>}
 
-          {facts && <FlagBox flags={checkClaims(enquiry)} title="The enquiry asks for things to be careful about" />}
+          {facts && <FlagBox flags={checkClaims(enquiry)} title="The enquiry asks for things to be careful about" text={enquiry} />}
 
           {!showFacts && !facts?.isSpam && (
             <section className="card">
@@ -190,7 +234,8 @@ export default function Home() {
                 {TEXT_FIELDS.map(([key, label]) => (
                   <label key={key} className="block text-sm font-medium">
                     {label} {!facts[key] && <span className="tag">[CONFIRM]</span>}
-                    <input value={facts[key] ?? ""} onChange={(e) => update({ [key]: e.target.value || null })} className={`field ${facts[key] ? "" : "field-empty"}`} />
+                    <input value={facts[key] ?? ""} onChange={(e) => update({ [key]: e.target.value || null })} aria-invalid={key === "deadline" && pastDeadline} className={`field ${facts[key] ? "" : "field-empty"}`} />
+                    {key === "deadline" && pastDeadline && <span role="alert" className="mt-1 block text-red">That date has passed. Change or clear it.</span>}
                   </label>
                 ))}
               </div>
@@ -214,7 +259,7 @@ export default function Home() {
                 )}
                 <p className="text-muted">{RATE_CARD_LABEL}</p>
               </div>
-              <button onClick={write} disabled={!!busy} className="btn w-full">
+              <button onClick={write} disabled={!!busy || pastDeadline} className="btn w-full">
                 {busy === "write" ? "Writing…" : "Write proposal →"}
               </button>
             </section>
@@ -251,7 +296,7 @@ export default function Home() {
                   {draft ? (
                     <>
                       <textarea id="draft" value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field h-[50vh] min-h-72 font-mono text-sm" />
-                      <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red lines first." : "Check before sending"} />
+                      <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red items first." : "Check before sending"} text={draft} onShow={showInDraft} />
                       {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
                       <div className="flex flex-wrap justify-end gap-3">
                         <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(toPlainText(draft)); setCopied(true); }} className="btn-quiet disabled:cursor-not-allowed disabled:opacity-40">

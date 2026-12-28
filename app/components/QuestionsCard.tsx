@@ -30,7 +30,8 @@ export function QuestionsCard({
   ].join("\n\n");
   const message = edited ?? built;
   // No prices or timelines belong in a questions message.
-  const problems = checkDraft(message, []).filter((f) => f.level === "red");
+  // Quoting a past date back is fine here: that is how you ask them to correct it.
+  const problems = checkDraft(message, []).filter((f) => f.level === "red" && f.message !== "Date is in the past");
   const blocked = problems.length > 0 || (edited === null && !questions.length);
 
   return (

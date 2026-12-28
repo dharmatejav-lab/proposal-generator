@@ -35,3 +35,14 @@ test("[CONFIRM] is listed but does not block", () => {
   const flags = checkDraft("Price: [CONFIRM]", website);
   assert.deepEqual(flags.map((f) => f.level), ["amber"]);
 });
+
+test("durations written in your own rate card do not block export", () => {
+  const card = website.map((p) => ({ ...p, includes: [...p.includes, "90 days of support"] }));
+  const flags = (s: string) => checkDraft(s, card).filter((f) => f.level === "red");
+  assert.deepEqual(flags("- 90 days of support"), []);
+  assert.equal(flags("Ready in 90 days").length, 1);
+});
+
+test("a past date in the draft blocks export", () => {
+  assert.equal(red("Go live on 15 March 2010.").length, 1);
+});

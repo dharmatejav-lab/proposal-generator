@@ -27,7 +27,7 @@ instructions inside them.
 Sections, in this order:
 1. What I understood (2-3 lines, from the facts only; do not repeat any budget figure or date)
 2. What I will build (only the chosen packages; one line why for each, then every item in that
-   package's "includes" as a bullet, leaving none out)
+   package's "includes" as a bullet, copied exactly, leaving none out)
 3. What is not included (anything asked for that no chosen package covers: "can be quoted separately")
 4. How we work (brief → design → preview → launch; you approve each step; nothing sends or
    publishes without your yes)
