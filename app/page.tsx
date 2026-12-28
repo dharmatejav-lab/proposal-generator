@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Nav } from "@/app/components/Nav";
 import { PrintDoc } from "@/app/components/PrintDoc";
 import { QuestionsCard } from "@/app/components/QuestionsCard";
+import { budgetShortfall } from "@/lib/budget";
 import { isPastDeadline } from "@/lib/dates";
 import { checkClaims, checkDraft, type Flag } from "@/lib/guardrail";
 import { toPlainText } from "@/lib/markdown";
-import { choosePackages, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
+import { choosePackages, formatINR, priceText, RATE_CARD_LABEL, timeText } from "@/lib/ratecard";
 import { MAX_CHARS, NEEDS, type Extracted } from "@/lib/schema";
 import { useRateCard } from "@/lib/useRateCard";
 
@@ -114,6 +115,12 @@ export default function Home() {
   const gaps = lines(facts?.gaps ?? []);
   const vague = !!facts?.tooVague;
   const view = vague ? "questions" : tab;
+  const shortfall = budgetShortfall(facts?.budgetHint ?? null, chosen);
+  const budgetWarning = shortfall && (
+    <p role="status" className="box box-amber">
+      ⚠️ Their budget ({formatINR(shortfall.budget)}) is below your starting price ({formatINR(shortfall.from)}). Talk about this before you send a proposal.
+    </p>
+  );
   const pastDeadline = !!facts?.deadline && isPastDeadline(facts.deadline);
 
   async function run(kind: "read" | "write", work: () => Promise<void>) {
@@ -259,6 +266,7 @@ export default function Home() {
                 )}
                 <p className="text-muted">{RATE_CARD_LABEL}</p>
               </div>
+              {budgetWarning}
               <button onClick={write} disabled={!!busy || pastDeadline} className="btn w-full">
                 {busy === "write" ? "Writing…" : "Write proposal →"}
               </button>
@@ -297,6 +305,7 @@ export default function Home() {
                     <>
                       <textarea id="draft" value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} className="field h-[50vh] min-h-72 font-mono text-sm" />
                       <FlagBox flags={flags} title={blocked ? "Export blocked. Fix the red items first." : "Check before sending"} text={draft} onShow={showInDraft} />
+                      {budgetWarning}
                       {!flags.length && <p className="box box-green">All prices and timelines match your rate card.</p>}
                       <div className="flex flex-wrap justify-end gap-3">
                         <button disabled={blocked} onClick={async () => { await navigator.clipboard.writeText(toPlainText(draft)); setCopied(true); }} className="btn-quiet disabled:cursor-not-allowed disabled:opacity-40">

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/guardrail.test.ts tests/markdown.test.ts tests/dates.test.ts",
+    "test": "node --test tests/guardrail.test.ts tests/markdown.test.ts tests/dates.test.ts tests/budget.test.ts",
     "test:live": "node tests/run-live.ts"
   },
   "dependencies": {
